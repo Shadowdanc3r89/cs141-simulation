@@ -1,7 +1,7 @@
 import java.util.ArrayList;
 
 public class World {
-    private Cell[][] grid = new Cell[6][6];          // 2D grid of meadow cells
+    private Cell[][] grid = new Cell[6][6]; // 2D grid of meadow cells
     private ArrayList<Animal> pack = new ArrayList<>(); // all active sheep and wolves
     private ArrayList<String> notes = new ArrayList<>(); // tracks world milestones/events
 
@@ -26,6 +26,11 @@ public class World {
     // Adds a Sheep or Wolf to the simulation list.
     public void addAnimal(Animal a) {
         pack.add(a);
+    }
+
+    // Returns the list of animals in the world for display rendering.
+    public ArrayList<Animal> getPack() {
+        return pack;
     }
 
     // Eats and removes one living Sheep at (row, col) if present; returns true if eaten.
@@ -54,17 +59,21 @@ public class World {
         return (double) alive / pack.size();
     }
 
-    // Advances the world by one step: grows grass, lets animals act, and cleans up dead ones.
+    // Advances the world by one step: grows grass, lets animals act, and removes dead ones.
     public void step() {
         for (int r = 0; r < grid.length; r++) {
             for (int c = 0; c < grid[0].length; c++) {
                 grid[r][c].grow();
             }
         }
+
+        // Snapshot initial count and check i < pack.size() in case a wolf removes a sheep mid-loop.
         int startSize = pack.size();
-        for (int i = 0; i < startSize; i++) {
+        for (int i = 0; i < startSize && i < pack.size(); i++) {
             pack.get(i).act(this);
         }
+
+        // Walk backward when removing dead animals so shifting indices are never skipped.
         for (int i = pack.size() - 1; i >= 0; i--) {
             if (pack.get(i).isDead()) {
                 pack.remove(i);
