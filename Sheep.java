@@ -1,21 +1,11 @@
-public class Sheep {
-    public int energy; // current energy level; dies when <= 0
-    public int row;    // current row position on the grid
-    public int col;    // current column position on the grid
+public class Sheep extends Animal {
 
-    // Creates a sheep at (row, col) with starting energy.
+    // Creates a Sheep at (row, col) with starting energy 8.
     public Sheep(int row, int col) {
-        this.energy = 8;
-        this.row = row;
-        this.col = col;
+        super(8, row, col);
     }
 
-    // Returns true if this sheep has run out of energy.
-    public boolean isDead() {
-        return this.energy <= 0;
-    }
-
-    // Moves 1 step randomly inside bounds, eats grass, and spends 1 energy.
+    // Moves 1 step randomly, eats grass if in bounds, spends 1 energy, and can breed.
     public void act(World w) {
         int nextRow = this.row + (int) (Math.random() * 3) - 1;
         int nextCol = this.col + (int) (Math.random() * 3) - 1;
@@ -27,5 +17,10 @@ public class Sheep {
             this.energy = this.energy + target.eaten();
         }
         this.energy = this.energy - 1;
+
+        if (this.energy >= 15) {
+            this.energy = this.energy - 5;
+            w.addAnimal(new Sheep(this.row, this.col));
+        }
     }
 }
